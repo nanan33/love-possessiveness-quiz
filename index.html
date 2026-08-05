@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>恋爱占有欲测试 · 你恋爱里的占有欲，是哪种温度？</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(160deg,#fdf7f7 0%, #f9eced 50%, #f4e4e8 100%);
+    min-height: 100vh; display:flex; align-items:center; justify-content:center;
+    padding:16px; color:#3a2b2f;
+  }
+  .app { width:100%; max-width:420px; }
+  .screen { display:none; }
+  .screen.active { display:block; animation: fade .3s ease; }
+  @keyframes fade { from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:none;} }
+
+  /* intro */
+  .card {
+    background:#fffdfd; border-radius:24px; padding:36px 28px; text-align:center;
+    box-shadow:0 12px 40px rgba(176,106,120,.16);
+  }
+  .logo { font-size:46px; margin-bottom:10px; }
+  h1 { font-size:28px; font-weight:700; color:#b06a78; letter-spacing:2px; }
+  .tag { margin-top:10px; font-size:15px; color:#6c4f56; }
+  .meta { margin-top:8px; font-size:12px; color:#b08a92; }
+  .btn {
+    margin-top:26px; width:100%; padding:14px; border:none; border-radius:50px;
+    background:linear-gradient(90deg,#d2919c,#b06a78); color:#fff; font-size:17px; font-weight:600;
+    cursor:pointer; letter-spacing:2px; box-shadow:0 6px 20px rgba(176,106,120,.3);
+  }
+  .btn:active { transform:scale(.97); }
+
+  /* quiz */
+  .progress-wrap { background:rgba(255,255,255,.7); border-radius:50px; height:8px; overflow:hidden; }
+  .progress-bar { height:100%; width:0%; background:linear-gradient(90deg,#d9a8b1,#b06a78); border-radius:50px; transition:width .3s; }
+  .q-count { text-align:right; font-size:12px; color:#b08a92; margin:8px 2px 12px; }
+  .q-card { background:#fffdfd; border-radius:24px; padding:28px 22px; box-shadow:0 8px 30px rgba(176,106,120,.1); }
+  .q-text { font-size:18px; line-height:1.6; font-weight:600; min-height:58px; }
+  .options { margin-top:22px; display:flex; flex-direction:column; gap:10px; }
+  .opt {
+    display:flex; align-items:center; gap:12px; padding:13px 16px; border-radius:16px;
+    border:1.5px solid #ecd8dd; background:#fffdfd; cursor:pointer; transition:.15s;
+  }
+  .opt .num { width:26px; height:26px; border-radius:50%; background:#f6e3e8; color:#b06a78; font-weight:700; display:flex; align-items:center; justify-content:center; font-size:13px; flex-shrink:0; }
+  .opt .lbl { font-size:14px; color:#6c4f56; }
+  .opt.sel { border-color:#b06a78; background:#faf1f3; }
+  .opt.sel .num { background:#b06a78; color:#fff; }
+  .nav { display:flex; justify-content:space-between; margin-top:18px; }
+  .nav button {
+    padding:10px 22px; border:none; border-radius:50px; font-size:14px; cursor:pointer;
+  }
+  #btn-prev { background:#fff; color:#b08a92; border:1.5px solid #ecd8dd; }
+  #btn-next { background:#f6e9ec; color:#b06a78; font-weight:600; }
+
+  /* result */
+  .result-card { background:#fffdfd; border-radius:24px; padding:28px 22px; box-shadow:0 12px 40px rgba(176,106,120,.16); }
+  .r-emoji { font-size:44px; text-align:center; }
+  .r-name { text-align:center; font-size:24px; font-weight:800; color:#b06a78; margin-top:6px; letter-spacing:1px; }
+  .r-tag { text-align:center; font-size:14px; color:#6c4f56; margin-top:6px; }
+  .radar-box { text-align:center; margin:14px 0; }
+  .dims { display:flex; justify-content:space-between; gap:8px; margin-top:6px; }
+  .dim { flex:1; background:#faf1f3; border-radius:12px; padding:8px 4px; text-align:center; }
+  .dim .dn { font-size:11px; color:#b08a92; }
+  .dim .dv { font-size:16px; font-weight:700; color:#b06a78; }
+  .sec { margin-top:18px; }
+  .sec h3 { font-size:15px; color:#b06a78; margin-bottom:6px; }
+  .sec p, .sec li { font-size:14px; line-height:1.75; color:#4a363b; }
+  .sec ul { padding-left:18px; }
+  .foot { text-align:center; font-size:11px; color:#c0a3aa; margin-top:16px; }
+  #btn-restart { margin-top:16px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- 首页 -->
+  <section id="screen-intro" class="screen active">
+    <div class="card">
+      <div class="logo">💗</div>
+      <h1>恋爱占有欲</h1>
+      <p class="tag">你恋爱里的占有欲，是哪种温度？</p>
+      <p class="meta">28 道题 · 约 3 分钟 · 娱乐向自我探索</p>
+      <button class="btn" id="btn-start">开始测试</button>
+    </div>
+  </section>
+
+  <!-- 答题 -->
+  <section id="screen-quiz" class="screen">
+    <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+    <div class="q-count"><span id="q-cur">1</span> / 28</div>
+    <div class="q-card">
+      <div class="q-text" id="q-text"></div>
+      <div class="options" id="options"></div>
+      <div class="nav">
+        <button id="btn-prev">上一题</button>
+        <button id="btn-next" style="visibility:hidden">下一题</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 结果 -->
+  <section id="screen-result" class="screen">
+    <div class="result-card">
+      <div class="r-emoji" id="r-emoji"></div>
+      <div class="r-name" id="r-name"></div>
+      <div class="r-tag" id="r-tag"></div>
+      <div class="radar-box"><canvas id="radar" width="280" height="280"></canvas></div>
+      <div class="dims" id="dims"></div>
+      <div id="r-sections"></div>
+    </div>
+    <button class="btn" id="btn-restart">再测一次</button>
+    <p class="foot">仅供自我探索参考 · 非心理诊断</p>
+  </section>
+
+</div>
+
+<script>
+// ============ 题目数据（28 题，dim: C掌控 J嫉妒 D依赖 B边界，rev: 反向题） ============
+const ITEMS = [
+  {dim:"C",rev:false,t:"我会想知道 ta 今天去了哪、见了谁。"},
+  {dim:"C",rev:false,t:"我觉得恋爱里应该互相报备行踪。"},
+  {dim:"C",rev:false,t:"我会看 ta 的手机或社交动态，即使没发现什么。"},
+  {dim:"C",rev:false,t:"ta 跟谁走得近，我希望我第一个知道。"},
+  {dim:"C",rev:true, t:"我尊重 ta 有自己的朋友和圈子，不查不问。"},
+  {dim:"C",rev:true, t:"ta 想做什么我一般不干涉，让 ta 自己决定。"},
+  {dim:"C",rev:false,t:"我会不自觉想安排 ta 的日程，比如「周末我来定」。"},
+  {dim:"J",rev:false,t:"看到 ta 和别人有说有笑，我心里会酸一下。"},
+  {dim:"J",rev:false,t:"ta 提到前任或某个异性，我会忍不住多想。"},
+  {dim:"J",rev:true, t:"我可以接受 ta 有异性好友，真的不介意。"},
+  {dim:"J",rev:false,t:"ta 给别人点赞没给我点，我会在意。"},
+  {dim:"J",rev:true, t:"我不会因为 ta 跟朋友出去就胡思乱想。"},
+  {dim:"J",rev:false,t:"ta 和同事单独吃饭没提前说，我会有点在意。"},
+  {dim:"J",rev:true, t:"我很少吃醋，信任是恋爱的基本盘。"},
+  {dim:"D",rev:false,t:"超过半天没回我消息，我会开始想是不是哪里出了问题。"},
+  {dim:"D",rev:false,t:"我需要 ta 经常告诉我「我爱你/想你了」。"},
+  {dim:"D",rev:true, t:"我一个人也能过得很好，ta 在不在都行。"},
+  {dim:"D",rev:false,t:"遇到开心或难过的事，我第一个想分享的人一定是 ta。"},
+  {dim:"D",rev:true, t:"我不太需要 ta 一直陪着我，各自忙各自也挺好。"},
+  {dim:"D",rev:false,t:"ta 冷落我几天，我会觉得感情是不是淡了。"},
+  {dim:"D",rev:false,t:"恋爱里我很需要安全感，需要 ta 反复确认。"},
+  {dim:"B",rev:false,t:"我觉得恋爱里也应该各自保留一部分生活。"},
+  {dim:"B",rev:false,t:"我可以接受 ta 需要独处的时间。"},
+  {dim:"B",rev:false,t:"ta 想有自己的空间我会理解，不会闹。"},
+  {dim:"B",rev:true, t:"我希望 ta 的私人空间只有我，别的都是多余的。"},
+  {dim:"B",rev:false,t:"我不喜欢 ta 把我当全部，那样压力很大。"},
+  {dim:"B",rev:false,t:"恋爱中我也需要自己的时间和圈子。"},
+  {dim:"B",rev:true, t:"我认为既然在一起，就不该有秘密。"}
+];
+
+// ============ 结果文案 ============
+const RESULTS = {
+  wen: {
+    emoji:"🌤", name:"温柔派", tag:"在乎，但给足空间",
+    sections:[
+      {h:"你的画像", p:"你是恋爱里最让人安心、也最容易被低估的一类人。你的占有欲是「暖」的——像冬天的热水袋，不会烫伤人，但一直在。"},
+      {h:"你爱一个人的方式", p:"你不会用「查岗」证明爱，你用「记得」证明爱。你记得 ta 随口说过想吃的店、记得 ta 哪天要加班、记得 ta 怕什么。你的在乎藏在细节里，不声张，但很沉。你也会吃醋，但通常自己消化，因为你不想让 ta 有压力。"},
+      {h:"恋爱里的三个阶段", ul:[
+        "热恋时：你不会被冲昏头，但你比谁都认真。你会主动、会付出，但也保留自己的节奏。",
+        "日常中：你是那个把关系维持得最稳的人。ta 忙的时候你理解，你忙的时候 ta 也放心。没有狗血，没有拉扯，但偶尔也会平淡到让 ta 忘了珍惜。",
+        "吵架时：你不爱冷战，也不爱放狠话。你倾向于「先冷静再沟通」，但这份冷静有时候会让正在气头上的 ta 觉得你不够在乎。"
+      ]},
+      {h:"你内心真正想要的", p:"你想要的不是掌控，是「被坚定地选择」。你不要求 ta 每分钟都在线，但你希望 ta 心里有你。你要的确认不多，但如果你主动要了，那次一定很重要。"},
+      {h:"你的软肋", p:"你最大的问题是「太懂事」。你的在乎很少说出口，所以 ta 可能真的以为你不需要 ta，或者把你的包容当成理所当然。你不是不痛，你只是习惯了先照顾别人的感受。时间久了，你会累，但你可能连「累」都不好意思说。"},
+      {h:"别人眼里的你 vs 真实的你", p:"别人觉得你情绪稳定、很好哄、好像永远不需要 ta 操心。真实的你确实很少慌——你的安心是真的，但这不代表你没有需求，你只是习惯把需要咽下去。你不吵不闹，是因为你觉得「提需求」是给 ta 添麻烦。可越是这样，ta 越不知道该拿什么来爱你。"},
+      {h:"给你的话", p:"偶尔把「我在乎」说出口。让 ta 知道你也会痛、也会吃醋、也需要被哄。懂事是美德，但爱不是靠替对方考虑来维系的——敢让对方看见你的需要，关系才会更真、更近。"}
+    ]
+  },
+  nian: {
+    emoji:"🌊", name:"黏人派", tag:"爱得浓，消息不回就心慌",
+    sections:[
+      {h:"你的画像", p:"你的爱是满格的。别人是细水长流，你是海啸——来得猛、给得多、也要求得多。你爱一个人的方式，是把自己整个交出去。"},
+      {h:"你爱一个人的方式", p:"ta 的消息你秒回，ta 的空闲你想填满。你会记住 ta 的一切，会为 ta 做很多 ta 没要求但你主动想到的事。你的爱很真、很用力，但你的爱也带着一根看不见的线——你在等 ta 同样用力地回应。"},
+      {h:"恋爱里的三个阶段", ul:[
+        "热恋时：你是最甜的那个人，恨不得 24 小时黏在一起，觉得全世界就 ta 最好。",
+        "日常中：你开始需要「确认」。ta 回得慢了、语气淡了、隔天没主动找你，你都能在脑子里演完一整季「ta 是不是不爱我了」。",
+        "冷淡期：是你最难熬的时候。你会先试探、再追问、然后沉默，最后可能用「作」来确认 ta 还在不在。你不是想闹，你是怕。"
+      ]},
+      {h:"你内心真正想要的", p:"你要的不是 ta 的报备，是「被放在心上」的确定感。你要 ta 主动一次、坚定一次、让你不用猜一次。你要的安全感不多，但你要得频率很高。"},
+      {h:"你的软肋", p:"你把自我价值绑在了 ta 的回应上。ta 冷一次，你就塌一次；ta 近一点，你才觉得自己被爱。这种「以 ta 为世界」的爱，很容易把 ta 越推越远——ta 会累，会觉得压力大，而 ta 一退，你又更慌，追得更紧。"},
+      {h:"别人眼里的你 vs 真实的你", p:"别人觉得你粘人、情绪化、想太多。真实的你只是太怕被丢下——你可能经历过「不被接住」的时刻，所以一旦有人对你好，你就拼命想抓住，怕一松手就没了。"},
+      {h:"给你的话", p:"把注意力分一点回自己身上。你越有自己的生活、自己的光，反而越有吸引力。也试着相信：ta 不回消息，不等于 ta 不爱；ta 需要空间，也不等于 ta 要离开。先把自己接住，你才不会那么怕失去。"}
+    ]
+  },
+  cha: {
+    emoji:"🔍", name:"查岗派", tag:"爱到想掌握你全部行踪",
+    sections:[
+      {h:"你的画像", p:"你的爱是「管理制」的。别人的爱是陪伴，你的爱是「接管」——ta 的一切，你都觉得该由你掌握。你表面强势，底下其实是最没安全感的那一个。"},
+      {h:"你爱一个人的方式", p:"你会想知道 ta 今天去了哪、见了谁、和谁聊天。你会看 ta 的手机，不是不信任，是「看了才放心」。你会安排 ta 的日程、管 ta 的社交，因为你觉得「我不管，ta 就会乱」或「我不盯着，ta 就会走」。"},
+      {h:"恋爱里的三个阶段", ul:[
+        "热恋时：你的掌控会被 ta 当成「在乎」，ta 甚至会觉得甜蜜。",
+        "日常中：你开始查岗、追问、翻记录。ta 一开始配合，后来会烦，会觉得被监视。",
+        "关系紧张时：你越查，ta 越躲；ta 越躲，你越觉得「果然有问题」，然后查得更紧。你亲手把 ta 推远，又怪 ta 不给你安全感。"
+      ]},
+      {h:"你内心真正想要的", p:"你想要的其实是「确定」——确定 ta 不会离开，确定这段关系不会失控。但你不相信 ta 会自愿留下，所以只能用「管住」来替代「留住」。"},
+      {h:"你的软肋", p:"你的爱是真的，但方式像牢笼。你越用力，ta 越窒息；ta 越想要空间，你越害怕。恶性循环到最后，常常是 ta 受不了先走，而你觉得「我那么在乎 ta，ta 为什么要逃」。"},
+      {h:"别人眼里的你 vs 真实的你", p:"别人觉得你强势、控制欲强、让人喘不过气。真实的你是一个怕失去的小孩——你可能被背叛过、被冷落过，所以你把「不受伤」看得比什么都重，宁可先控制，也不要先受伤。"},
+      {h:"给你的话", p:"把「管」换成「问」，把「查」换成「聊」。先问问 ta 需要什么样的爱，而不是直接替 ta 决定。安全感不是靠掌握 ta 的行踪换来的，是靠相信自己值得被爱换来的。放一点手，ta 反而会更愿意留在你身边。"}
+    ]
+  },
+  fang: {
+    emoji:"🕊", name:"放养派", tag:"自由至上，恋爱也各自精彩",
+    sections:[
+      {h:"你的画像", p:"你是恋爱里最酷、也最容易被误会的类型。你几乎不查岗、不吃醋、不粘人——不是因为不在乎，是因为你觉得爱不该是捆绑。"},
+      {h:"你爱一个人的方式", p:"你给 ta 很大的自由：ta 有自己的朋友、圈子、时间，你觉得挺好。你不喜欢「恋爱脑」，也不喜欢被绑定。你觉得成熟的爱情，是两个完整的人并肩走，而不是谁把谁绑在身边。"},
+      {h:"恋爱里的三个阶段", ul:[
+        "热恋时：你也会上头、也会主动，但你始终保留着自己那一块地盘。",
+        "日常中：你是最省心的人，不会作、不会闹、不会查。但有时候你的「不粘」，会让 ta 觉得你不够投入。",
+        "对方需要你时：ta 想靠近、想确认、想依赖，你可能会下意识后退或给出一句「理性分析」。你本意是尊重，ta 感受到的却是「冷」。"
+      ]},
+      {h:"你内心真正想要的", p:"你要的是一种「不用天天证明」的信任——彼此都知道对方在，但谁也不用困住谁。你要的是并肩，不是依附；是各自精彩，再在山顶相遇。"},
+      {h:"你的软肋", p:"你的独立，会让 ta 误以为你「不在乎」。ta 需要确认的时候，你给的可能是冷静而不是温度；ta 想黏你的时候，你可能会说「你也该有自己的生活」。爱得太「正确」，有时候就少了点人味儿和热乎劲儿。"},
+      {h:"别人眼里的你 vs 真实的你", p:"别人觉得你潇洒、理性、好像不需要爱。真实的你其实也渴望被需要，只是你怕依赖了会失去自己，所以你宁可先做那个「不需要的人」。"},
+      {h:"给你的话", p:"不用变成另一个自己，但可以让 ta 看到「你其实也很需要 ta」。偶尔主动一点、粘一点、说一句「我想你了」——这不是丧失自我，是让爱有温度。独立是你的盔甲，但也别让它成为 ta 靠近你的墙。"}
+    ]
+  }
+};
+
+// ============ 状态 ============
+let answers = new Array(ITEMS.length).fill(null);
+let cur = 0;
+
+// ============ 屏幕切换 ============
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ============ 答题渲染 ============
+function renderQuiz(){
+  document.getElementById('q-cur').textContent = cur+1;
+  document.getElementById('progress-bar').style.width = ((cur+1)/ITEMS.length*100)+'%';
+  document.getElementById('q-text').textContent = ITEMS[cur].t;
+  const optBox = document.getElementById('options');
+  optBox.innerHTML = '';
+  const labels = ['非常不符合','比较不符合','一般','比较符合','非常符合'];
+  for(let v=1; v<=5; v++){
+    const d = document.createElement('div');
+    d.className = 'opt' + (answers[cur]===v ? ' sel':'');
+    d.innerHTML = '<div class="num">'+v+'</div><div class="lbl">'+labels[v-1]+'</div>';
+    d.onclick = ()=>{ answers[cur]=v; renderQuiz(); if(cur<ITEMS.length-1){ cur++; renderQuiz(); } else { showResult(); } };
+    optBox.appendChild(d);
+  }
+}
+
+// ============ 计分 + 结果 ============
+function compute(){
+  const sums = {C:0,J:0,D:0,B:0}, cnt = {C:0,J:0,D:0,B:0};
+  ITEMS.forEach((it,i)=>{
+    let v = answers[i]; if(it.rev) v = 6-v;
+    sums[it.dim]+=v; cnt[it.dim]++;
+  });
+  const avg = k => +(sums[k]/cnt[k]).toFixed(1);
+  const C=avg('C'), J=avg('J'), D=avg('D'), B=avg('B');
+  let type;
+  if(C>=3.5 || (J>=3.5 && C>=3)) type='cha';
+  else if(D>=3.5 && C<3.5) type='nian';
+  else if(D<=2.5 && B>=3.5 && C<3) type='fang';
+  else type='wen';
+  return {C,J,D,B,type};
+}
+
+function showResult(){
+  const r = compute(), R = RESULTS[r.type];
+  document.getElementById('r-emoji').textContent = R.emoji;
+  document.getElementById('r-name').textContent = R.name;
+  document.getElementById('r-tag').textContent = '「'+R.tag+'」';
+
+  drawRadar(r);
+  const dims = document.getElementById('dims');
+  const dimNames = {C:'掌控',J:'嫉妒',D:'依赖',B:'边界'};
+  dims.innerHTML = ['C','J','D','B'].map(k=>'<div class="dim"><div class="dn">'+dimNames[k]+'</div><div class="dv">'+r[k]+'</div></div>').join('');
+
+  const secBox = document.getElementById('r-sections');
+  secBox.innerHTML = R.sections.map(s=>{
+    let body;
+    if(s.ul) body = '<ul>'+s.ul.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+    else body = '<p>'+s.p+'</p>';
+    return '<div class="sec"><h3>'+s.h+'</h3>'+body+'</div>';
+  }).join('');
+
+  show('screen-result');
+  window.scrollTo(0,0);
+}
+
+// ============ 雷达图 ============
+function drawRadar(r){
+  const cv = document.getElementById('radar');
+  const ctx = cv.getContext('2d');
+  const W=cv.width, H=cv.height, cx=W/2, cy=H/2+8, R=92;
+  const keys=['C','J','D','B'], labels=['掌控','嫉妒','依赖','边界'];
+  ctx.clearRect(0,0,W,H);
+  // 网格环
+  for(let lvl=1; lvl<=5; lvl++){
+    ctx.beginPath();
+    for(let i=0;i<4;i++){
+      const a=-Math.PI/2 + i*2*Math.PI/4;
+      const x=cx+R*lvl/5*Math.cos(a), y=cy+R*lvl/5*Math.sin(a);
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    ctx.closePath();
+    ctx.strokeStyle = lvl===5 ? 'rgba(176,106,120,.45)' : 'rgba(176,106,120,.18)';
+    ctx.lineWidth = lvl===5?1.5:1;
+    ctx.stroke();
+  }
+  // 轴线+标签
+  for(let i=0;i<4;i++){
+    const a=-Math.PI/2 + i*2*Math.PI/4;
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+R*Math.cos(a), cy+R*Math.sin(a));
+    ctx.strokeStyle='rgba(176,106,120,.25)'; ctx.stroke();
+    const lx=cx+(R+22)*Math.cos(a), ly=cy+(R+22)*Math.sin(a);
+    ctx.fillStyle='#b08a92'; ctx.font='13px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(labels[i], lx, ly);
+  }
+  // 数值多边形
+  ctx.beginPath();
+  for(let i=0;i<4;i++){
+    const a=-Math.PI/2 + i*2*Math.PI/4;
+    const v=Math.max(0.2,Math.min(5,r[keys[i]]));
+    const x=cx+R*v/5*Math.cos(a), y=cy+R*v/5*Math.sin(a);
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  }
+  ctx.closePath();
+  ctx.fillStyle='rgba(176,106,120,.30)'; ctx.fill();
+  ctx.strokeStyle='#b06a78'; ctx.lineWidth=2; ctx.stroke();
+}
+
+// ============ 事件 ============
+document.getElementById('btn-start').onclick = ()=>{ show('screen-quiz'); renderQuiz(); };
+document.getElementById('btn-prev').onclick = ()=>{ if(cur>0){ cur--; renderQuiz(); } };
+document.getElementById('btn-restart').onclick = ()=>{
+  answers = new Array(ITEMS.length).fill(null); cur=0; show('screen-intro');
+};
+</script>
+</body>
+</html>
